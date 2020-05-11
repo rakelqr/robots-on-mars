@@ -2,7 +2,7 @@
 
 From Earth, we have to send information to Mars in order our robots could move.
 
-## Stack you can find in this web-app
+## Stack you can find in this program
 
 * NodeJS
 * Babbel
