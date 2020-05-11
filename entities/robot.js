@@ -1,18 +1,17 @@
-export default class Robot {
 
+export default class Robot {
+    /**
+     * Class create Robots with a position and a direction
+     * @param {number} x X coord for robot position
+     * @param {number} y Y coord for robot position
+     * @param {string} direction orientation of the robot. It could be N, E, S, W.
+     */
     constructor(x, y, direction) {
         this.x = x,
         this.y = y,
         this.direction = direction,
         this.isFallen = false
     };
-
-    // setX = () => {
-    //     this.x = this.x + 1;
-    // }
-    // setY = () => {
-    //     this.y = this.y + 1;
-    // }
 
     getX = () => {
         return this.x;
@@ -22,8 +21,12 @@ export default class Robot {
         return this.y;
     }
 
-    getPosition = () => {
-        return [this.x, this.y];
+    getDirection = () => {
+        return this.direction;
+    }
+
+    getRobotInfo = () => {
+        return [this.x, this.y, this.direction];
     }
 
     changeDirection = (movement) => {

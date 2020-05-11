@@ -1,55 +1,88 @@
-// const myInstructions = process.argv.slice(2);
-// const readline = require('readline');
-// const rl = readline.createInterface({
-//     input: process.stdin,
-//     output: process.stdout
-// });
-// rl.question('Ok, lets check if this works for our game ', (answer) => {
-//     // TODO: Log the answer in a database
-//     console.log(`Thank you for your valuable feedback: ${answer}`);
-
-//     rl.close();
-// });
 import Grid from './entities/grid';
 import Robot from './entities/robot';
-import { takeRobotsInstructions, checkX, checkY } from './utils';
+import { takeInstructionsByRobot, checkBeforeGoForward, checkX, checkY } from './utils/utils';
 
-const input = '5 3\n1 1 E\nRFRFRFRF\n3 2 N\nFRRFLLFFRRFLL\n0 3 W\nLLFFFLFLFL';
-const arrayOfInstruct = input.split('\n');
-const gridBoundaries = arrayOfInstruct.shift();
+let processInTerminal = process.stdin;
+processInTerminal.setEncoding('utf8');
 
+console.log('Hello! Here you can write your instructions for our robots in Mars. Please, type with no spaces at the end of the line. When you finish the instructions, type "process information" ant push enter. If you want to turn off the program, type "exit". Thank you so much.');
 
-let grid = new Grid(Number(gridBoundaries[0]), Number(gridBoundaries[2]));
-console.log('my boundaries', grid.limitX, grid.limitY);
+let userInput = '';
 
-const finalInstructions = takeRobotsInstructions(arrayOfInstruct);
+/**
+ * 
+ */
+processInTerminal.on('data', data => {
 
-const testArray = [
-    ['1 1 E', 'RFRFRFRF'],
-    ['3 2 N', 'FRRFLLFFRRFLL'],
-    ['0 3 W', 'LLFFFLFLFL']
-];
+    const exit = 'exit\n' || 'EXIT\n';
+    const processInfo = 'process information\n' || 'PROCESS INFORMATION\n'
 
-testArray.forEach(test => {
-    let answerBack;
-    const [gridX, gridY, lostScents] = [grid.limitX, grid.limitY, grid.scentsPoints];
-    const [x, y, direction] = test[0].split(' ');
-    let robot = new Robot(Number(x), Number(y), direction);
-    console.log('here my Robot => ', robot.x, robot.y, robot.direction);
-    const instructions = test[1].split('');
-    instructions.forEach(letter => {
-        if (letter === 'R' || letter === 'L') {
-            robot.changeDirection(letter);
-        } else {
-            const currentX = robot.getX();
-            if (!checkX(currentX, gridX, lostScents)) {
-                robot.moveForward(letter);
+    if (data == exit) {
+        console.log('Thank you for using this little program. We will end the program');
+        process.exit();
+
+    }
+
+    if (data !== processInfo) {
+        userInput += data;
+
+    } else {
+        console.log('\n\n\nThanks for instructions, we will deliver you our robots data position from Mars.');
+
+        const arrayOfInstructions = userInput.toUpperCase().split('\n');
+        arrayOfInstructions.pop();
+        const gridBoundaries = arrayOfInstructions.shift();
+
+        let grid = new Grid(Number(gridBoundaries[0]), Number(gridBoundaries[2]));
+
+        const finalInstructions = takeInstructionsByRobot(arrayOfInstructions);
+
+        finalInstructions.forEach(each => {
+            let answerBack;
+            const [gridX, gridY, lostScents] = grid.getGridInfo();
+            const [x, y, direction] = each[0].split(' ');
+            let robot = new Robot(Number(x), Number(y), direction);
+            const instructions = each[1].split('');
+
+            instructions.forEach(letter => {
+                if (!answerBack) {
+                    if (letter === 'R' || letter === 'L') {
+                        robot.changeDirection(letter);
+                    } else {
+                        const [currentX, currentY, currentDirection] = robot.getRobotInfo();
+                        const { outOfX, outOfY, isScent } = checkBeforeGoForward(currentX, currentY, gridX, gridY, currentDirection, lostScents);
+                 
+                        if (!isScent) {
+                            if (!outOfX && !outOfY) {
+                                robot.moveForward(letter);
+                            } else if (outOfX) {
+                                grid.addScent(currentX, currentY);
+                                robot.setLost();
+                                answerBack = outOfX;
+                            } else {
+                                grid.addScent(currentX, currentY);
+                                robot.setLost();
+                                answerBack = outOfY;
+                            }
+                        } else {
+                            const futureX = checkX(currentX + 1, gridX, currentDirection, currentY);
+                            const futureY = checkY(currentY + 1, gridY, currentDirection, currentX);
+                            if (!futureX && !futureY) {
+                                robot.moveForward(letter);
+                            }
+                        }
+                    }
+                }
+            });
+
+            if (!answerBack) {
+                console.log(`${robot.getX()} ${robot.getY()} ${robot.getDirection()}`);
             } else {
-                answerBack = checkX(currentX, gridX, lostScents);
+                console.log(answerBack);
             }
-            
-        }
-    })
+        });
+        
+    }
+});
 
-})
 
