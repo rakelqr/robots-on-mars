@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "jest",
-    "dev": "nodemon --exec babel-node main.js"
+    "dev": "nodemon --exec babel-node src/main.js"
   },
   "keywords": [],
   "author": "Raquel Q. Rodríguez",
