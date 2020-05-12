@@ -24,7 +24,7 @@ processInTerminal.on('data', data => {
     }
 
     if (data !== processInfo) {
-        userInput += data;
+        data.length > 100 ? console.log('Sorry it is not possible write more than 100 instructions') : userInput += data;
 
     } else {
         console.log('\n\n\nThanks for instructions, we will deliver you our robots data position from Mars.');
