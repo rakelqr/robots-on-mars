@@ -1,4 +1,3 @@
-
 export default class Robot {
     /**
      * Class create Robots with a position and a direction
@@ -10,7 +9,19 @@ export default class Robot {
         this.x = x,
         this.y = y,
         this.direction = direction,
-        this.isFallen = false
+        this.isFallen = false,
+        this.checkRobotPosition(x, y)
+    };
+
+    checkRobotPosition = (x, y) => {
+        if (x > 50) {
+            console.log('You set the x of the robot over 50, and it is not possible. We will set by defaut in 50');
+            this.x = 50;
+        }
+        if (y > 50) {
+            console.log('You set the y of the robot over 50, and it is not possible. We will set by defaut in 50');
+            this.y = 50;
+        }
     };
 
     getX = () => {

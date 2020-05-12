@@ -8,7 +8,7 @@ export default class Grid {
         this.limitX = limitX,
         this.limitY = limitY,
         this.scentsPoints = [],
-        this.checkGrid()
+        this.checkGrid(limitX, limitY)
     };
 
     getGridInfo = () => {
